@@ -1,4 +1,8 @@
+using Microsoft.EntityFrameworkCore;
+
+
 var builder = WebApplication.CreateBuilder(args);
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
 // Add services to the container.
 
@@ -18,15 +22,6 @@ app.UseHttpsRedirection();
 
 app.UseAuthorization();
 
-
-app.Use(async (context, next) =>
-{
-    Console.WriteLine("Before request");
-
-    await next();
-
-    Console.WriteLine("After request");
-});
 app.MapControllers();
 
 app.Run();
