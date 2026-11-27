@@ -1,11 +1,13 @@
 ﻿using Microsoft.EntityFrameworkCore.Storage.ValueConversion.Internal;
+using System.ComponentModel.DataAnnotations;
 
 namespace TaskManagement.Models
 {
     public class Invitation
     {
-        public required string Id { get; set; }
-        public required string SenderId { get; set; }
+        public Guid Id { get; set; }
+        public Guid SenderId { get; set; }
+        public ApplicationUser? Sender { get; set; }
         public required string TokenHash { get; set; }
         public required string EmailId { get; set; }
         public required string Status { get; set; }

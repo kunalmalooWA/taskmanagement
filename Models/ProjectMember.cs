@@ -2,9 +2,9 @@
 {
     public class ProjectMember
     {
-        public required int ProjectId { get; set; }
-        public required int UserId { get; set; }
-        public required Project Project { get; set; }
-        public required ApplicationUser User { get; set; }
+        public Guid ProjectId { get; set; }
+        public Guid MemberId { get; set; }
+        public Project? Project { get; set; }
+        public ApplicationUser? Member { get; set; }
     }
 }

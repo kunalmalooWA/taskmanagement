@@ -1,12 +1,12 @@
-﻿using TaskManagement.Enums;
+﻿using Microsoft.AspNetCore.Identity;
+using System.ComponentModel.DataAnnotations;
+using TaskManagement.Enums;
 
 namespace TaskManagement.Models
 {
-    public class ApplicationUser
+    public class ApplicationUser : IdentityUser<Guid>
     {
-        public required string Id { get; set; }
         public string FullName { get; set; } = string.Empty;
-        public required string Email { get; set; }
         public UserRole Role { get; set; }
     }
 }
