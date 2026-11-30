@@ -1,6 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace TaskManagement.Models
+﻿namespace TaskManagement.Models
 {
     public class Project
     {

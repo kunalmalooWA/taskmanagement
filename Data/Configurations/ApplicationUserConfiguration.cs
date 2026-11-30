@@ -9,6 +9,8 @@ namespace TaskManagement.Data.Configurations
         public void Configure(EntityTypeBuilder<ApplicationUser> builder)
         {
             builder.Property(u => u.FullName).IsRequired().HasMaxLength(100);
+            builder.Property(u => u.Role).HasConversion<string>().HasMaxLength(20);
+            builder.HasIndex(u => u.NormalizedEmail).HasDatabaseName("EmailIndex").IsUnique();
         }
     }
 }

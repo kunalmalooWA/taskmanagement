@@ -1,16 +1,18 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using TaskManagement.Models;
 
 namespace TaskManagement.Data
 {
-    public class AppDbContext: DbContext
+    public class AppDbContext: IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
     {
-        public DbSet<ApplicationUser> Users { get; set; }
-        public DbSet<Project> Project { get; set; }
-        public DbSet<ProjectMember> ProjectMembers { get; set; }
-        public DbSet<EmployeeManager> UserManagers { get; set; }
-        public DbSet<TaskEntry> TaskEntries { get; set; }
-
+        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+        public DbSet<Project> Projects => Set<Project>();
+        public DbSet<ProjectMember> ProjectMembers => Set<ProjectMember>();
+        public DbSet<EmployeeManager> EmployeeManagers => Set<EmployeeManager>();
+        public DbSet<TaskEntry> TaskEntries => Set<TaskEntry>();
+        public DbSet<Invitation> Invitations => Set<Invitation>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

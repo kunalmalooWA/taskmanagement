@@ -17,6 +17,10 @@ namespace TaskManagement.Data.Configurations
                 .WithMany()
                 .HasForeignKey(em => em.EmployeeId)
                 .OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(em => em.RemovedBy)
+               .WithMany()
+               .HasForeignKey(em => em.RemovedById)
+               .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

@@ -13,6 +13,12 @@ namespace TaskManagement.Data.Configurations
                 .WithMany(p => p.Tasks)
                 .HasForeignKey(te => te.ProjectId)
                 .OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(te => te.CreatedBy)
+                .WithMany()
+                .HasForeignKey(te => te.CreatedById)
+                .OnDelete(DeleteBehavior.Restrict);
+            builder.Property(te => te.Version)
+                .IsRowVersion();
         }
     }
 }
