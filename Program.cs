@@ -73,6 +73,7 @@ builder.Services.AddScoped<ProjectService>();
 builder.Services.AddScoped<InvitationService>();
 builder.Services.AddScoped<RosterService>();
 builder.Services.AddScoped<TaskService>();
+builder.Services.AddScoped<ReportService>();
 
 builder.Services.AddEndpointsApiExplorer();
 
@@ -101,6 +102,8 @@ builder.Services.AddSwaggerGen(options =>
 var app = builder.Build();
 
 app.UseExceptionHandler();
+
+QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

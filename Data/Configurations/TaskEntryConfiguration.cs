@@ -19,6 +19,11 @@ namespace TaskManagement.Data.Configurations
                 .OnDelete(DeleteBehavior.Restrict);
             builder.Property(te => te.Version)
                 .IsRowVersion();
+            builder.Property(t => t.IsDeleted).HasDefaultValue(false);
+            builder.HasOne(te => te.DeletedBy)
+                .WithMany() 
+                .HasForeignKey(t => t.DeletedById)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

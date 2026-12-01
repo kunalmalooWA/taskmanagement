@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using TaskManagement.Dtos;
 using TaskManagement.Extensions;
 using TaskManagement.Services;
+using static Microsoft.Data.SqlClient.Internal.SqlClientEventSource;
 
 namespace TaskManagement.Controllers;
 
@@ -28,4 +29,12 @@ public class TasksController(TaskService tasks) : ControllerBase
     [Authorize(Roles = "Employee")]
     public Task<TaskResponse> Update(Guid id, UpdateTaskRequest request, CancellationToken ct) =>
         tasks.UpdateAsync(id, User.GetUserId(), request, ct);
+
+    [HttpDelete("{id:guid}")]
+    [Authorize(Roles = "Employee")]
+    public async Task<IActionResult> Delete(Guid id, [FromQuery] uint version)
+    {
+        await tasks.DeleteAsync(id, User.GetUserId(), User.GetRole(), version);
+        return NoContent();
+    }
 }

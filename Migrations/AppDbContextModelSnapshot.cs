@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128105535_InitialCreate";
+    public override string LastMigrationId => "20261201073530_SoftDeleteTasks";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -373,10 +373,21 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("CreatedById")
                     .HasColumnType("uuid");
 
+                b.Property<DateTime?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("DeletedById")
+                    .HasColumnType("uuid");
+
                 b.Property<string>("Description")
                     .IsRequired()
                     .HasMaxLength(1000)
                     .HasColumnType("character varying(1000)");
+
+                b.Property<bool>("IsDeleted")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(false);
 
                 b.Property<Guid>("ProjectId")
                     .HasColumnType("uuid");
@@ -393,6 +404,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("CreatedById");
+
+                b.HasIndex("DeletedById");
 
                 b.HasIndex("ProjectId");
 
@@ -524,6 +537,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
+                b.HasOne("TaskManagement.Models.ApplicationUser", "DeletedBy")
+                    .WithMany()
+                    .HasForeignKey("DeletedById")
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 b.HasOne("TaskManagement.Models.Project", "Project")
                     .WithMany("Tasks")
                     .HasForeignKey("ProjectId")
@@ -531,6 +549,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("CreatedBy");
+
+                b.Navigation("DeletedBy");
 
                 b.Navigation("Project");
             });

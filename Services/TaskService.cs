@@ -11,19 +11,23 @@ namespace TaskManagement.Services;
 public class TaskService(AppDbContext db)
 {
     // Single source of truth for "which tasks can this user see?". Every read/update goes through it.
-    private IQueryable<TaskEntry> Visible(Guid userId, UserRole role) => role switch
-    {
-        UserRole.SuperAdmin => db.TaskEntries,
+    public IQueryable<TaskEntry> Visible(Guid userId, UserRole role) 
+    {   
+        var baseQuery = db.TaskEntries.Where(t => !t.IsDeleted);
+        return role switch
+        {
+            UserRole.SuperAdmin => baseQuery,
 
-        // Tasks inside projects I own. Members were roster-checked when added.
-        UserRole.Manager => db.TaskEntries.Where(t => t.Project.OwnerId == userId),
+            // Tasks inside projects I own. Members were roster-checked when added.
+            UserRole.Manager => baseQuery.Where(t => t.Project.OwnerId == userId),
 
-        // Only MY tasks, and only while I'm still an active member (or it's my personal project).
-        _ => db.TaskEntries.Where(t => t.CreatedById == userId &&
-                (t.Project.OwnerId == userId ||
-                 db.ProjectMembers.Any(pm => pm.ProjectId == t.ProjectId
-                                             && pm.MemberId == userId && pm.IsActive)))
-    };
+            // Only MY tasks, and only while I'm still an active member (or it's my personal project).
+            _ => baseQuery.Where(t => t.CreatedById == userId &&
+                    (t.Project.OwnerId == userId ||
+                     db.ProjectMembers.Any(pm => pm.ProjectId == t.ProjectId
+                                                 && pm.MemberId == userId && pm.IsActive)))
+        };
+    }
 
     private static readonly Expression<Func<TaskEntry, TaskResponse>> ToResponse = t => new TaskResponse(
         t.Id, t.ProjectId, t.Project.Name,
@@ -81,9 +85,23 @@ public class TaskService(AppDbContext db)
         task.Description = req.Description.Trim();
         task.UpdatedAt = DateTime.UtcNow;
 
-        await db.SaveChangesAsync(ct);   // stale version -> DbUpdateConcurrencyException -> 409 via your handler
+        await db.SaveChangesAsync(ct);   // stale version -> DbUpdateConcurrencyException -> 409 via handler
 
         return await db.TaskEntries.AsNoTracking()
             .Where(t => t.Id == id).Select(ToResponse).FirstAsync(ct);
+    }
+    public async Task DeleteAsync(Guid id, Guid userId, UserRole role, uint version)
+    {
+        var task = await Visible(userId, role).FirstOrDefaultAsync(t => t.Id == id && t.CreatedById == userId)
+            ?? throw new NotFoundException("Task not found.");
+
+        db.Entry(task).Property(t => t.Version).OriginalValue = version;
+
+        task.IsDeleted = true;
+        task.DeletedAt = DateTime.UtcNow;
+        task.DeletedById = userId;
+        task.UpdatedAt = DateTime.UtcNow;
+
+        await db.SaveChangesAsync();
     }
 }
